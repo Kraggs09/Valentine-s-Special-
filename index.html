@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Valentine Surprise 💖</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(180deg, #ffb6c1, #ffc0cb);
+      overflow: hidden;
+      color: #5a0033;
+      text-align: center;
+    }
+
+    .container {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      z-index: 2;
+      position: relative;
+    }
+
+    h1, p {
+      max-width: 700px;
+    }
+
+    button {
+      margin-top: 30px;
+      padding: 14px 30px;
+      font-size: 18px;
+      border: none;
+      border-radius: 30px;
+      background-color: #ff4d88;
+      color: white;
+      cursor: pointer;
+      box-shadow: 0 6px 15px rgba(0,0,0,0.2);
+      transition: transform 0.2s ease, background-color 0.2s ease;
+    }
+
+    button:hover {
+      transform: scale(1.05);
+      background-color: #ff1f6d;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .sentence {
+      font-size: 20px;
+      margin: 20px 0;
+      animation: fadeIn 1s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Falling hearts */
+    .heart {
+      position: absolute;
+      top: -10px;
+      font-size: 24px;
+      animation: fall linear infinite;
+      opacity: 0.8;
+    }
+
+    @keyframes fall {
+      to {
+        transform: translateY(110vh);
+      }
+    }
+
+    /* Lilies background */
+    .lily {
+      position: absolute;
+      bottom: 0;
+      width: 120px;
+      opacity: 0.25;
+    }
+
+    .lily.left {
+      left: 20px;
+    }
+
+    .lily.right {
+      right: 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container" id="start">
+    <h1>💝</h1>
+    <p>
+      Ma gandesc foarte mult la tine si la noi in ultima perioada si cu ocazia zilei de 14 februarie doresc sa...
+    </p>
+    <button onclick="startGame()">Continuă</button>
+  </div>
+
+  <div class="container hidden" id="game">
+    <div id="text"></div>
+    <button id="nextBtn" onclick="nextSentence()">Continuă</button>
+  </div>
+
+  <div class="container hidden" id="final">
+    <h1>💖</h1>
+    <p style="font-size:22px;" id="question">
+      I would like to gladly ask you if you would be my valentine this year?
+    </p>
+    <div style="margin-top:30px;">
+      <button onclick="answerYes()">Da 💕</button>
+      <button id="noBtn" onclick="answerNo()">Nu 😢</button>
+    </div>
+  </div>
+
+  <!-- Lilies -->
+  <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/3/36/Lilium_candidum_0zz.jpg/256px-Lilium_candidum_0zz.jpg" class="lily left" />
+  <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/3/36/Lilium_candidum_0zz.jpg/256px-Lilium_candidum_0zz.jpg" class="lily right" />
+
+  <script>
+    const sentences = [
+      "Every moment with you feels a little more special 💕",
+      "You make even the simplest days feel magical ✨",
+      "Your smile has a way of staying in my thoughts 😊",
+      "Being with you feels like home 🏡",
+      "And there is something I have been wanting to ask you... 💖"
+    ];
+
+    let index = 0;
+    let noCount = 0;
+
+    function startGame() {
+      document.getElementById('start').classList.add('hidden');
+      document.getElementById('game').classList.remove('hidden');
+      nextSentence();
+    }
+
+    function nextSentence() {
+      const textDiv = document.getElementById('text');
+      if (index < sentences.length) {
+        const p = document.createElement('p');
+        p.className = 'sentence';
+        p.textContent = sentences[index];
+        textDiv.appendChild(p);
+        index++;
+      } else {
+        document.getElementById('game').classList.add('hidden');
+        document.getElementById('final').classList.remove('hidden');
+      }
+    }
+
+    // Generate falling hearts
+    function createHeart() {
+      const heart = document.createElement('div');
+      heart.className = 'heart';
+      heart.textContent = '❤️';
+      heart.style.left = Math.random() * 100 + 'vw';
+      heart.style.animationDuration = 3 + Math.random() * 5 + 's';
+      document.body.appendChild(heart);
+
+      setTimeout(() => {
+        heart.remove();
+      }, 8000);
+    }
+
+    setInterval(createHeart, 120);
+
+    function answerYes() {
+      const final = document.getElementById('final');
+      final.innerHTML = `
+        <h1 style="font-size:42px;">❤️</h1>
+        <p style="font-size:24px; margin-top:20px;">
+          This truly means a lot to me.
+        </p>
+        <p style="font-size:20px; margin-top:10px;">
+          Thank you for choosing to be my Valentine.
+        </p>
+      `;
+
+      // subtle heart celebration
+      for (let i = 0; i < 25; i++) {
+        setTimeout(createHeart, i * 80);
+      }
+    }
+
+    function answerNo() {
+      const question = document.getElementById('question');
+      const noBtn = document.getElementById('noBtn');
+      noCount++;
+
+      if (noCount === 1) {
+        question.textContent = 'Vrei să te mai gândești? 🥺';
+      } else if (noCount === 2) {
+        question.textContent = 'Ești sigur/ă? 😳';
+      } else {
+        // move button randomly and make it hard to click 😈
+        noBtn.style.position = 'absolute';
+        const x = Math.random() * (window.innerWidth - 100);
+        const y = Math.random() * (window.innerHeight - 50);
+        noBtn.style.left = x + 'px';
+        noBtn.style.top = y + 'px';
+      }
+    }
+  </script>
+
+</body>
+</html>
